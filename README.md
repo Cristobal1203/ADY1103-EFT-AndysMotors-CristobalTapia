@@ -9,9 +9,8 @@
 
 | Herramienta | Propósito específico | Prompts utilizados |
 |---|---|---|
-| Claude (Anthropic) | Analizar las instrucciones, la pauta y el post-mortem; generar el código Terraform, la configuración de Prometheus/Grafana/CloudWatch y los dashboards; operar la consola AWS y Grafana desde el navegador para ejecutar la simulación y tomar las capturas; redactar este informe y la presentación. El autor revisó, desplegó (`terraform apply`) y validó el resultado | "necesito un paso a paso explicativo para realizar el examen, te adjunte la pauta de evaluacion e instrucciones y tambien el mensaje enviado por el profesor..." "prepara los archivos para lanzar la infra por terraform, usa lo que hay en el repo como ayuda"; "realiza la evaluacion y toma la evidencia necesaria, realiza todo los entregables" |
+| Claude (Anthropic) | Analizar las instrucciones, la pauta y el post-mortem; generar el código Terraform, la configuración de Prometheus/Grafana/CloudWatch y los dashboards; operar la consola AWS y Grafana desde el navegador para ejecutar la simulación y tomar las capturas; redactar este informe y la presentación. El autor revisó, desplegó (`terraform apply`) y validó el resultado | "necesito un paso a paso explicativo para realizar el examen, te adjunte la pauta de evaluacion e instrucciones y tambien el mensaje enviado por el profesor..." "prepara los archivos para lanzar la infra por terraform, usa lo que hay en el repo como ayuda" |
 
-El autor lanzó la infraestructura con Terraform, supervisó la simulación y revisó las evidencias, los tiempos de detección y el análisis.
 
 ---
 
