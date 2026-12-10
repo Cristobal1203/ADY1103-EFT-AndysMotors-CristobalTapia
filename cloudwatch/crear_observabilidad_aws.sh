@@ -54,7 +54,7 @@ alarma () { # nombre metrica estadistica periodo evaluaciones datapoints umbral 
 # AC-5 (critica): un agendamiento descartado es una visita fantasma de CLP 279.720. SLO 99 %: tolerancia ~0.
 alarma AM-EFT-Agenda-Descartados  AgendamientosDescartados Sum     60 1 1 1    "CRITICA: Agenda responde 201 sin guardar. Cada evento = CLP 279.720 esperados"
 alarma AM-EFT-CRM-Huerfanas       OportunidadesHuerfanas   Sum     60 1 1 1    "Oportunidades sin cliente asociado. Cada evento = CLP 186.480 esperados"
-alarma AM-EFT-Pagos-Rechazos      PagosRechazados          Sum     60 2 2 3    "Rechazos del proveedor sobre lo normal (4 %). Calibrar con la corrida de prueba"
+alarma AM-EFT-Pagos-Rechazos      PagosRechazados          Sum     60 2 2 10   "Rechazos sostenidos: >=10/min (~3x la tasa normal de 4 %)"
 alarma AM-EFT-Pagos-Latencia      LatenciaPagosMs          Average 60 2 2 2000 "Latencia promedio de Pagos >= 2 s (SLO p95 <= 2 s, SLA <= 3 s)"
 
 # --- 5. Dashboard unificado ----------------------------------------------------

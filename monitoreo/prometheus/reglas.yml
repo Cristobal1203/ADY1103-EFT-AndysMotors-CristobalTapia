@@ -12,10 +12,16 @@ groups:
       - record: servicio:latencia_p95:segundos
         expr: histogram_quantile(0.95, sum by (servicio, le) (rate(http_request_duration_seconds_bucket[2m])))
       # Disponibilidad técnica = respuestas no-5xx / totales (SLO >= 99,5 %, SLA >= 99 %)
+      # El "or ... * 0" evita que una plataforma SIN errores 5xx desaparezca del
+      # resultado (sin serie de 5xx la división quedaría vacía): así cuenta como 100 %.
       - record: servicio:disponibilidad:porcentaje
         expr: |
           100 * (1 - (
-            sum by (servicio) (rate(http_requests_total{status_code=~"5.."}[5m]))
+            (
+              sum by (servicio) (rate(http_requests_total{status_code=~"5.."}[5m]))
+              or
+              sum by (servicio) (rate(http_requests_total[5m])) * 0
+            )
             /
             sum by (servicio) (rate(http_requests_total[5m]))
           ))

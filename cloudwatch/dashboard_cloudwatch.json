@@ -121,7 +121,7 @@
      "horizontal": [
       {
        "label": "Umbral",
-       "value": 3
+       "value": 10
       }
      ]
     }

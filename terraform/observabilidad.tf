@@ -70,8 +70,8 @@ locals {
       desc    = "Oportunidades sin cliente asociado. Cada evento = CLP 186.480 esperados"
     }
     "AM-EFT-Pagos-Rechazos" = {
-      metrica = "PagosRechazados", estadistica = "Sum", evaluaciones = 2, umbral = 3
-      desc    = "Rechazos del proveedor sostenidos sobre la tasa normal de 4 %"
+      metrica = "PagosRechazados", estadistica = "Sum", evaluaciones = 2, umbral = 10
+      desc    = "Rechazos del proveedor sostenidos: >=10/min (~3x la tasa normal de 4 % con ~80 pagos/min)"
     }
     "AM-EFT-Pagos-Latencia" = {
       metrica = "LatenciaPagosMs", estadistica = "Average", evaluaciones = 2, umbral = 2000

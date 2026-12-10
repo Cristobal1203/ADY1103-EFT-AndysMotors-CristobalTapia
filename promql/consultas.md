@@ -7,12 +7,12 @@ agrega con `sum by` **antes** de `histogram_quantile` (menos series), usa ventan
 
 | # | Falla que aísla | Consulta | Umbral / lectura | Evidencia |
 |---|---|---|---|---|
-| 1 | `db_lenta`: qué plataformas se degradan por la BD | `histogram_quantile(0.95, sum by (servicio, le) (rate(http_request_duration_seconds_bucket[2m])))` | p95 > 2 s = viola SLO; > 3 s = viola SLA. Suben stock, agenda, crm y pagos; **web no** | `evidencias/promql-1-latencia.png` |
-| 2 | `gateway_lento`: separar la culpa del proveedor externo de la nuestra | `histogram_quantile(0.95, sum by (le) (rate(dependencia_request_duration_seconds_bucket{destino="gateway-externo"}[2m])))` | Normal ~0,25 s; en la falla 3–8 s, mientras la CPU no cambia | `evidencias/promql-2-gateway.png` |
-| 3 | `gateway_rechazos`: tasa de respuestas 402 en Pagos | `100 * sum(rate(http_requests_total{servicio="pagos",status_code="402"}[5m])) / sum(rate(http_requests_total{servicio="pagos"}[5m]))` | Normal ~4 %; en la falla ~45 % | `evidencias/promql-3-rechazos.png` |
-| 4 | Disponibilidad técnica por plataforma (SLI del post-mortem) | `100 * (1 - sum by (servicio) (rate(http_requests_total{status_code=~"5.."}[5m])) / sum by (servicio) (rate(http_requests_total[5m])))` | < 99,5 % viola SLO; < 99 % viola SLA | `evidencias/promql-4-disponibilidad.png` |
-| 5 | Descartar que el problema sea capacidad de la EC2 | `100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[1m])))` | Se mantiene bajo durante todo el incidente: demuestra la "ceguera" de mirar solo CPU | `evidencias/promql-5-cpu.png` |
-| 6 | Targets caídos | `up == 0` | Cualquier resultado = un exporter o plataforma no responde | `evidencias/promql-6-up.png` |
+| 1 | `db_lenta`: qué plataformas se degradan por la BD | `histogram_quantile(0.95, sum by (servicio, le) (rate(http_request_duration_seconds_bucket[2m])))` | p95 > 2 s = viola SLO; > 3 s = viola SLA. Suben stock, agenda, crm y pagos; **web no** | `evidencias/promql-1-latencia.jpg` |
+| 2 | `gateway_lento`: separar la culpa del proveedor externo de la nuestra | `histogram_quantile(0.95, sum by (le) (rate(dependencia_request_duration_seconds_bucket{destino="gateway-externo"}[2m])))` | Normal ~0,25 s; en la falla 3–8 s, mientras la CPU no cambia | `evidencias/promql-2-gateway.jpg` |
+| 3 | `gateway_rechazos`: tasa de respuestas 402 en Pagos | `100 * sum(rate(http_requests_total{servicio="pagos",status_code="402"}[5m])) / sum(rate(http_requests_total{servicio="pagos"}[5m]))` | Normal ~4 %; en la falla ~45 % | `evidencias/promql-3-rechazos.jpg` |
+| 4 | Disponibilidad técnica por plataforma (SLI del post-mortem) | `100 * (1 - ((sum by (servicio) (rate(http_requests_total{status_code=~"5.."}[5m])) or sum by (servicio) (rate(http_requests_total[5m])) * 0) / sum by (servicio) (rate(http_requests_total[5m]))))` | < 99,5 % viola SLO; < 99 % viola SLA | `evidencias/promql-4-disponibilidad.jpg` |
+| 5 | Descartar que el problema sea capacidad de la EC2 | `100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[1m])))` | Se mantiene bajo durante todo el incidente: demuestra la "ceguera" de mirar solo CPU | `evidencias/promql-5-cpu.jpg` |
+| 6 | Targets caídos, por job | `sum by (job) (up) / count by (job) (up)` | 1 = todos los targets del job responden; < 1 = alguno caído | `evidencias/promql-6-up.jpg` |
 
 ## Consultas de negocio y pérdidas (dashboards 2 y 3)
 
