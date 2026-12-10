@@ -1,0 +1,9 @@
+# Carga automática de los tres dashboards desde /var/lib/grafana/dashboards
+apiVersion: 1
+providers:
+  - name: andysmotors
+    folder: Andys Motors - EFT
+    type: file
+    allowUiUpdates: true         # se pueden ajustar en la UI y volver a exportar al repo
+    options:
+      path: /var/lib/grafana/dashboards

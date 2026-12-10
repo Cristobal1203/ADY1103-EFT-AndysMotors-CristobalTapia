@@ -1,0 +1,11 @@
+# Datasource de Grafana como código: se crea solo al iniciar el contenedor.
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus              # uid fijo: los dashboards JSON lo referencian
+    type: prometheus
+    access: proxy                # Grafana consulta a Prometheus desde el servidor, no desde el navegador
+    url: http://localhost:9090   # host network: localhost es la EC2
+    isDefault: true
+    jsonData:
+      timeInterval: 15s          # igual al scrape_interval, para que $__rate_interval sea coherente

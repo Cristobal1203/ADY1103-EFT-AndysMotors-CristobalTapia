@@ -1,0 +1,43 @@
+#!/bin/bash
+# ---------------------------------------------------------------------------
+# Arranque de la EC2 de la EFT. Log en /var/log/cloud-init-output.log
+# Al terminar crea /home/ec2-user/INSTALACION_OK
+# ---------------------------------------------------------------------------
+set -euxo pipefail
+HOME_U=/home/ec2-user
+
+# 1. Dependencias
+dnf install -y docker git python3 amazon-cloudwatch-agent
+systemctl enable --now docker
+usermod -aG docker ec2-user
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL --retry 5 https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64 \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+# 2. Entorno del caso (Manual 1) + script de simulación de la EFT
+cd $HOME_U
+git clone https://github.com/asanchezo-duoc/ADY1103-Activities.git
+cd $HOME_U/ADY1103-Activities/Casos/AndysMotors/demo
+cp .env.example .env
+sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=${db_password}/' .env
+sed -i 's/^ANDYS_ADMIN_TOKEN=.*/ANDYS_ADMIN_TOKEN=${admin_token}/' .env
+chmod 600 .env
+docker build -t andys-motors:local ./app
+docker compose --profile todo up -d
+
+# 3. Stack de monitoreo: config desde tu repo de la EFT
+#    Reintenta hasta 30 min por si el repo aún no está público
+until git clone ${repo_eft} $HOME_U/eft; do echo "Esperando repo ${repo_eft}"; sleep 30; done
+cd $HOME_U/eft/monitoreo
+echo "GRAFANA_PASSWORD=${grafana_password}" > .env
+chmod 600 .env
+docker compose up -d
+
+# 4. CloudWatch Agent: 6 logs -> /andysmotors/plataformas
+cp $HOME_U/eft/cloudwatch/amazon-cloudwatch-agent.json /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json -s
+
+chown -R ec2-user:ec2-user $HOME_U
+date > $HOME_U/INSTALACION_OK

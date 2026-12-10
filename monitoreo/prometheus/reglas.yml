@@ -1,0 +1,55 @@
+# =============================================================================
+# EFT ADY1103 - Andys Motors - Reglas de grabación (recording rules)
+# Convención de nombres: nivel:metrica:operacion
+# Los parámetros económicos son los de la sección 4.2 del POST-MORTEM.md.
+# =============================================================================
+groups:
+
+  # ---------------------------------------------------------------- Infraestructura
+  - name: andys_infraestructura
+    rules:
+      # p95 de latencia por plataforma (SLO <= 2 s, SLA <= 3 s)
+      - record: servicio:latencia_p95:segundos
+        expr: histogram_quantile(0.95, sum by (servicio, le) (rate(http_request_duration_seconds_bucket[2m])))
+      # Disponibilidad técnica = respuestas no-5xx / totales (SLO >= 99,5 %, SLA >= 99 %)
+      - record: servicio:disponibilidad:porcentaje
+        expr: |
+          100 * (1 - (
+            sum by (servicio) (rate(http_requests_total{status_code=~"5.."}[5m]))
+            /
+            sum by (servicio) (rate(http_requests_total[5m]))
+          ))
+      # p95 de lo que tarda el proveedor externo de pagos (gateway_lento)
+      - record: dependencia:gateway_p95:segundos
+        expr: histogram_quantile(0.95, sum by (le) (rate(dependencia_request_duration_seconds_bucket{destino="gateway-externo"}[2m])))
+
+  # ---------------------------------------------------------------- Negocio
+  - name: andys_negocio
+    rules:
+      # Éxito de negocio de Agenda = confirmados en BD / solicitados (SLO >= 99 %)
+      - record: negocio:agenda_exito:porcentaje
+        expr: 100 * sum(rate(agendamientos_confirmados_total[5m])) / sum(rate(agendamientos_solicitados_total[5m]))
+      # Oportunidades con cliente asociado / creadas
+      - record: negocio:crm_vinculacion:porcentaje
+        expr: 100 * sum(rate(oportunidades_vinculadas_total[5m])) / sum(rate(oportunidades_creadas_total[5m]))
+      # Pagos no aprobados / totales (normal = 4 %)
+      - record: negocio:pagos_fallidos:porcentaje
+        expr: 100 * sum(rate(pagos_total{resultado!="aprobado"}[5m])) / sum(rate(pagos_total[5m]))
+
+  # ---------------------------------------------------------------- Pérdidas en CLP por minuto
+  - name: andys_perdidas
+    rules:
+      # Agendamiento no guardado: margen 1.332.000 x conversión 21 % = CLP 279.720
+      - record: perdida:agenda:clp_por_minuto
+        expr: clamp_min(sum(rate(agendamientos_solicitados_total[5m])) - sum(rate(agendamientos_confirmados_total[5m])), 0) * 60 * 279720 or vector(0)
+      # Oportunidad sin cliente: margen x conversión 14 % = CLP 186.480
+      - record: perdida:crm:clp_por_minuto
+        expr: clamp_min(sum(rate(oportunidades_creadas_total[5m])) - sum(rate(oportunidades_vinculadas_total[5m])), 0) * 60 * 186480 or vector(0)
+      # Pagos fallidos POR SOBRE la tasa normal de 4 %, x abandono 22 % x CLP 1.132.200
+      - record: perdida:pagos:clp_por_minuto
+        expr: clamp_min(sum(rate(pagos_total{resultado!="aprobado"}[5m])) - 0.04 * sum(rate(pagos_total[5m])), 0) * 60 * 0.22 * 1132200 or vector(0)
+      - record: perdida:total:clp_por_minuto
+        expr: perdida:agenda:clp_por_minuto + perdida:crm:clp_por_minuto + perdida:pagos:clp_por_minuto
+      # Costo de la observabilidad (proyección AC-7): USD 40/mes x 950 / 43.800 min = CLP 0,87 por minuto
+      - record: costo:observabilidad:clp_por_minuto
+        expr: vector(0.87)

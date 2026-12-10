@@ -1,0 +1,7 @@
+# Copiar a terraform.tfvars (NO se sube al repo)
+admin_cidr       = "200.83.12.45/32"            # tu IP: (Invoke-RestMethod ifconfig.me) + "/32"
+correo_alertas   = "cristo.tapiap@duocuc.cl"
+grafana_password = "Andys.Grafana_2026"
+db_password      = "Andys.Lab_2026x"
+# admin_token    = "andys-lab"
+# perfil_aws     = "default"

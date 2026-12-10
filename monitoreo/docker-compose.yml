@@ -1,0 +1,59 @@
+# =============================================================================
+# EFT ADY1103 - Andys Motors - Stack de monitoreo Open Source
+# Prometheus + Grafana + node_exporter en la MISMA EC2 que el entorno del caso.
+#
+# Decisión de red: network_mode: host
+#   Las seis plataformas publican /metrics en localhost:8081-8086 y HAProxy en
+#   localhost:8404. Con "host", "localhost" dentro de estos contenedores ES la
+#   instancia EC2, así que prometheus.yml usa las mismas direcciones que un curl
+#   desde la instancia. Alternativa descartada: unir Prometheus a la red
+#   "demo_andys" (acopla el monitoreo al nombre del proyecto Compose del caso).
+#
+# Uso:  cd ~/eft-repo/monitoreo && docker compose up -d
+# =============================================================================
+services:
+  prometheus:
+    image: prom/prometheus:v2.54.1          # versión fija: despliegue reproducible
+    container_name: prometheus
+    network_mode: host                      # escucha en :9090 de la EC2
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d   # rotación por tiempo (IL 2.1)
+      - --storage.tsdb.retention.size=2GB   # rotación por tamaño: protege el disco de 20 GiB
+      - --web.enable-lifecycle              # permite recargar con: curl -X POST localhost:9090/-/reload
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/reglas.yml:/etc/prometheus/reglas.yml:ro
+      - datos_prometheus:/prometheus
+
+  node_exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: node_exporter
+    network_mode: host                      # métricas de red reales de la EC2, en :9100
+    pid: host                               # ve los procesos del host, no los del contenedor
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host                 # lee CPU, memoria y disco del host montado en /host
+    volumes:
+      - /:/host:ro,rslave
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: grafana
+    network_mode: host                      # escucha en :3000
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-cambiar-esta-clave}  # se define en .env, nunca en el repo
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      TZ: America/Santiago
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro   # datasource y dashboards como código
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - datos_grafana:/var/lib/grafana
+
+volumes:
+  datos_prometheus:
+  datos_grafana:

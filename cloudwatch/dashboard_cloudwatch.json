@@ -1,0 +1,289 @@
+{
+ "widgets": [
+  {
+   "type": "text",
+   "x": 0,
+   "y": 0,
+   "width": 24,
+   "height": 2,
+   "properties": {
+    "markdown": "## Andys Motors · Dashboard unificado del incidente INC-2026-1114\nLogs de las 6 plataformas centralizados en `/andysmotors/plataformas` → filtros métricos → métricas `AndysMotors/Negocio` → alarma → SNS a soporte."
+   }
+  },
+  {
+   "type": "alarm",
+   "x": 0,
+   "y": 2,
+   "width": 24,
+   "height": 2,
+   "properties": {
+    "title": "Estado de alarmas",
+    "alarms": [
+     "__ALARMA__"
+    ]
+   }
+  },
+  {
+   "type": "metric",
+   "x": 0,
+   "y": 4,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Agendamientos descartados (por minuto)",
+    "region": "__REGION__",
+    "metrics": [
+     [
+      "AndysMotors/Negocio",
+      "AgendamientosDescartados",
+      {
+       "color": "#d62728"
+      }
+     ]
+    ],
+    "stat": "Sum",
+    "period": 60,
+    "view": "timeSeries",
+    "yAxis": {
+     "left": {
+      "label": "Eventos",
+      "min": 0
+     }
+    },
+    "annotations": {
+     "horizontal": [
+      {
+       "label": "Umbral alarma",
+       "value": 1,
+       "color": "#d62728"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "metric",
+   "x": 8,
+   "y": 4,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Oportunidades sin cliente (por minuto)",
+    "region": "__REGION__",
+    "metrics": [
+     [
+      "AndysMotors/Negocio",
+      "OportunidadesHuerfanas",
+      {
+       "color": "#ff7f0e"
+      }
+     ]
+    ],
+    "stat": "Sum",
+    "period": 60,
+    "view": "timeSeries",
+    "yAxis": {
+     "left": {
+      "label": "Eventos",
+      "min": 0
+     }
+    }
+   }
+  },
+  {
+   "type": "metric",
+   "x": 16,
+   "y": 4,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Pagos rechazados (por minuto)",
+    "region": "__REGION__",
+    "metrics": [
+     [
+      "AndysMotors/Negocio",
+      "PagosRechazados",
+      {
+       "color": "#9467bd"
+      }
+     ]
+    ],
+    "stat": "Sum",
+    "period": 60,
+    "view": "timeSeries",
+    "yAxis": {
+     "left": {
+      "label": "Pagos",
+      "min": 0
+     }
+    },
+    "annotations": {
+     "horizontal": [
+      {
+       "label": "Umbral",
+       "value": 3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "metric",
+   "x": 0,
+   "y": 10,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Latencia promedio de Pagos (ms)",
+    "region": "__REGION__",
+    "metrics": [
+     [
+      "AndysMotors/Negocio",
+      "LatenciaPagosMs"
+     ]
+    ],
+    "stat": "Average",
+    "period": 60,
+    "view": "timeSeries",
+    "yAxis": {
+     "left": {
+      "label": "ms",
+      "min": 0
+     }
+    },
+    "annotations": {
+     "horizontal": [
+      {
+       "label": "SLO 2 s",
+       "value": 2000,
+       "color": "#ff7f0e"
+      },
+      {
+       "label": "SLA 3 s",
+       "value": 3000,
+       "color": "#d62728"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "metric",
+   "x": 8,
+   "y": 10,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "Errores de aplicación (nivel error)",
+    "region": "__REGION__",
+    "metrics": [
+     [
+      "AndysMotors/Negocio",
+      "ErroresAplicacion"
+     ]
+    ],
+    "stat": "Sum",
+    "period": 60,
+    "view": "timeSeries",
+    "yAxis": {
+     "left": {
+      "label": "Eventos",
+      "min": 0
+     }
+    }
+   }
+  },
+  {
+   "type": "metric",
+   "x": 16,
+   "y": 10,
+   "width": 8,
+   "height": 6,
+   "properties": {
+    "title": "EC2: CPU y memoria (%)",
+    "region": "__REGION__",
+    "metrics": [
+     [
+      "AWS/EC2",
+      "CPUUtilization",
+      "InstanceId",
+      "__INSTANCIA__",
+      {
+       "stat": "Average"
+      }
+     ],
+     [
+      "CWAgent",
+      "mem_used_percent",
+      "InstanceId",
+      "__INSTANCIA__",
+      {
+       "stat": "Average"
+      }
+     ]
+    ],
+    "stat": "Average",
+    "period": 60,
+    "view": "timeSeries",
+    "yAxis": {
+     "left": {
+      "label": "%",
+      "min": 0
+     }
+    }
+   }
+  },
+  {
+   "type": "log",
+   "x": 0,
+   "y": 16,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Eventos warn/error por plataforma y mensaje",
+    "region": "__REGION__",
+    "query": "SOURCE '/andysmotors/plataformas' | filter nivel in [\"warn\",\"error\"] | stats count(*) as eventos by servicio, mensaje | sort eventos desc",
+    "view": "table"
+   }
+  },
+  {
+   "type": "log",
+   "x": 12,
+   "y": 16,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Agendamientos descartados por sucursal",
+    "region": "__REGION__",
+    "query": "SOURCE '/andysmotors/plataformas' | filter mensaje = \"agendamiento descartado sin persistir\" | stats count(*) as perdidos by sucursal | sort perdidos desc",
+    "view": "bar"
+   }
+  },
+  {
+   "type": "log",
+   "x": 0,
+   "y": 22,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Pagos: latencia p95 por minuto (ms, desde logs)",
+    "region": "__REGION__",
+    "query": "SOURCE '/andysmotors/plataformas' | filter servicio = \"pagos\" and mensaje = \"peticion atendida\" | stats pct(duracion_ms, 95) as p95_ms by bin(1m)",
+    "view": "timeSeries"
+   }
+  },
+  {
+   "type": "log",
+   "x": 12,
+   "y": 22,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Últimos errores (trazabilidad por request_id)",
+    "region": "__REGION__",
+    "query": "SOURCE '/andysmotors/plataformas' | filter nivel = \"error\" | fields @timestamp, servicio, mensaje, destino, request_id | sort @timestamp desc | limit 20",
+    "view": "table"
+   }
+  }
+ ]
+}
